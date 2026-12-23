@@ -29,12 +29,14 @@ export function timeText(real: number, seconds = false): string {
 
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
+const SHORT: Record<string, string> = { second: "sec", minute: "min", hour: "h", day: "days", month: "mo" };
+
 /** A span of time in one unit a person would pick: "8 months", "3.2 hours", "1.5 seconds". */
-export function spanText(ms: number): string {
+export function spanText(ms: number, short = false): string {
   const s = ms / 1000;
   const pick = (value: number, unit: string) => {
     const rounded = value < 10 ? Math.round(value * 10) / 10 : Math.round(value);
-    return plural(rounded, unit);
+    return short ? `${rounded} ${SHORT[unit]}` : plural(rounded, unit);
   };
   if (s < 60) return pick(s, "second");
   if (s < 3600) return pick(s / 60, "minute");
