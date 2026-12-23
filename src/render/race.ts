@@ -53,6 +53,8 @@ export class RacePainter {
     this.lo = lerp(this.lo, lo, ease);
     this.hi = lerp(this.hi, hi, ease);
     const settling = Math.abs(this.lo - lo) + Math.abs(this.hi - hi) > (hi - lo) * 0.002;
+    // Land exactly, so that the picture depends on the moment and nothing else.
+    if (!settling) [this.lo, this.hi] = [lo, hi];
 
     const right = w - 8;
     const X = (t: number) => ((t - MARKET_START) / (MARKET_END - MARKET_START)) * right;

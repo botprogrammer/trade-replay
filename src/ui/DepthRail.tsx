@@ -57,7 +57,7 @@ export function DepthRail() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
-      className="group absolute top-[76px] right-0 bottom-[64px] w-[68px] cursor-ns-resize touch-none"
+      className="group absolute top-[126px] short:top-[108px] right-0 bottom-[64px] w-[68px] cursor-ns-resize touch-none"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         drag(e);

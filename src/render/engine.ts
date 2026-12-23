@@ -34,6 +34,8 @@ export type Snapshot = {
   /** False once the viewer has moved the chart away from the replay. */
   following: boolean;
   flying: -1 | 0 | 1;
+  /** True when the current moment is the end of the year. */
+  complete: boolean;
   /** Trades that have opened, and closed, by the current moment. */
   opened: number;
   closed: number;
@@ -112,11 +114,16 @@ export class Engine {
   readonly drawTimes: number[] = [];
 
   /** Set when the viewer prefers reduced motion: moves become cuts. */
-  calm = false;
+  private calm = false;
+
+  setCalm(calm: boolean): void {
+    this.calm = calm;
+    if (calm && this.flight) this.finishFlight();
+  }
 
   private snap: Snapshot = {
     data: "none", mode: "trade", stage: "before", index: null, trade: null, playing: false,
-    speed: 20, following: true, flying: 0, opened: 0, closed: 0,
+    speed: 20, following: true, flying: 0, complete: false, opened: 0, closed: 0,
   };
   private readonly live: Live = {
     fps: 0, span: MAX_SPAN, visible: 0, total: 0, now: 0, profit: null, depth: 0, scrub: 0,
@@ -164,6 +171,7 @@ export class Engine {
       if (box.width === 0 || box.height === 0) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       size.width = box.width;
+      this.painter.top = window.innerWidth < 1024 ? 118 : 128;
       size.height = box.height;
       canvas.width = Math.round(box.width * dpr);
       canvas.height = Math.round(box.height * dpr);
@@ -358,6 +366,10 @@ export class Engine {
     zoomAt(this.cam, at, span / this.cam.span, this.closest(at));
   }
 
+  nudgeDepth(by: number): void {
+    this.setDepth(this.live.depth + by);
+  }
+
   /** Where button and slider zooms aim: the present if it's in view, else the middle. */
   private focus(): number {
     const { market, cam } = this;
@@ -510,8 +522,8 @@ export class Engine {
     }
     // Heavy to start, fast through the middle, then a slight overrun that it
     // pulls back from, like a reel being stopped by hand.
-    const q = smoothstep(0, 1, Math.pow(t, 0.85)) - 1;
-    const p = 1 + 1.35 * q * q * q + 0.35 * q * q;
+    const q = smoothstep(0, 1, t);
+    const p = q + 1.4 * q * q * (1 - q);
     flight.path(p, this.cam);
     const at = this.cam.t0 + lerp(flight.edgeFrom, flight.edgeTo, clamp(p, 0, 1)) * this.cam.span;
     // Time itself only runs one way during a flight.
@@ -552,7 +564,7 @@ export class Engine {
       while (opened < this.trades.length && this.trades[opened].openTime <= real) opened++;
       while (closed < opened && this.trades[closed].closeTime <= real) closed++;
     }
-    this.set({ opened, closed });
+    this.set({ opened, closed, complete: this.now >= MARKET_END });
   }
 
   // ---- drawing ----------------------------------------------------------

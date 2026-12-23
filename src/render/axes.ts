@@ -34,7 +34,9 @@ export function timeLabels(cam: Camera, width: number): AxisLabel[] {
     if (at < -half || at > width + half) return;
     if (taken.some(([a, b]) => at + half > a && at - half < b)) return;
     taken.push([at - half, at + half]);
-    labels.push({ at, text, alpha });
+    // Let labels fade at the edges instead of being cut in half by them.
+    const inside = smoothstep(half - 8, half + 14, Math.min(at, width - at));
+    if (inside > 0) labels.push({ at, text, alpha: alpha * inside });
   };
 
   const first = new Date(start);

@@ -76,6 +76,7 @@ export class ChartPainter {
       this.price(ctx, scene, X, Y, edge);
       this.tradeLegs(ctx, scene, X, Y);
       ctx.restore();
+      this.prices(ctx, scene, Y);
       this.lane(ctx, scene, X, edge);
       if (scene.active) this.entry(ctx, scene, X, Y, edge);
       if (!scene.complete) this.playhead(ctx, scene, X, Y);
@@ -95,16 +96,32 @@ export class ChartPainter {
       ctx.fillStyle = rgba(COLOR.mutedRgb, 0.85 * label.alpha * (1 - 0.6 * streak));
       ctx.fillText(label.text, label.at, h - AXIS / 2);
     }
-    ctx.textAlign = "left";
     for (const label of priceLabels(scene.lo, scene.hi, this.floor - this.top)) {
       const y = Y(label.at);
-      if (y < 20 || y > this.floor + 2) continue;
-      ctx.fillStyle = rgba(COLOR.mutedRgb, 0.07 * label.alpha);
-      ctx.fillRect(0, Math.round(y), w, 1);
-      if (y < this.top - 6) continue;
-      ctx.fillStyle = rgba(COLOR.mutedRgb, 0.62 * label.alpha);
-      ctx.fillText(label.text, 16, y - 9);
+      if (y > 0 && y < this.floor + 2) {
+        ctx.fillStyle = rgba(COLOR.mutedRgb, 0.07 * label.alpha);
+        ctx.fillRect(0, Math.round(y), w, 1);
+      }
     }
+  }
+
+  /** Drawn over the line, with a dark edge so that both stay readable. */
+  private prices(ctx: Ctx, scene: Scene, Y: (c: number) => number): void {
+    ctx.font = `12px ${FONT}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    for (const label of priceLabels(scene.lo, scene.hi, this.floor - this.top)) {
+      const y = Y(label.at) - 9;
+      if (y < this.top + 4 || y > this.floor - 8) continue;
+      ctx.globalAlpha = label.alpha * smoothstep(this.top + 4, this.top + 18, y);
+      ctx.strokeStyle = COLOR.ground;
+      ctx.strokeText(label.text, 16, y);
+      ctx.fillStyle = rgba(COLOR.mutedRgb, 0.75);
+      ctx.fillText(label.text, 16, y);
+    }
+    ctx.globalAlpha = 1;
   }
 
   private price(ctx: Ctx, scene: Scene, X: (t: number) => number, Y: (c: number) => number, edge: number): void {
@@ -212,7 +229,12 @@ export class ChartPainter {
       const good = above === (trade.side === "buy");
       ctx.save();
       ctx.clip();
-      ctx.fillStyle = rgba(good ? COLOR.gainRgb : COLOR.lossRgb, 0.24);
+      // Faint at the entry price and stronger the further the price has gone.
+      const rgb = good ? COLOR.gainRgb : COLOR.lossRgb;
+      const depth = ctx.createLinearGradient(0, base, 0, above ? this.top : this.floor);
+      depth.addColorStop(0, rgba(rgb, 0.1));
+      depth.addColorStop(1, rgba(rgb, 0.46));
+      ctx.fillStyle = depth;
       if (above) ctx.fillRect(from, 0, until - from, base);
       else ctx.fillRect(from, base, until - from, this.floor - base);
       ctx.restore();
@@ -320,7 +342,7 @@ export class ChartPainter {
       const reach = 220 * Math.abs(rush);
       const x1 = rush < 0 ? x + reach : x - reach;
       const smear = ctx.createLinearGradient(x, 0, x1, 0);
-      smear.addColorStop(0, rgba(COLOR.priceRgb, 0.2 * Math.abs(rush)));
+      smear.addColorStop(0, rgba(COLOR.priceRgb, 0.12 * Math.abs(rush)));
       smear.addColorStop(1, rgba(COLOR.priceRgb, 0));
       ctx.fillStyle = smear;
       ctx.fillRect(Math.min(x, x1), top, reach, bottom - top);
