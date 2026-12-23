@@ -63,23 +63,33 @@ test.describe("zoom", () => {
       const top = Math.round((engine.painter.top - 20) * scale);
       const height = Math.round(engine.painter.floor * scale) - top;
       const covered = () => {
-        // The share of pixel columns that have the price line in them. Astride two
-        // pixel rows, a 1.25 px line was measured at 133 of 236 at its dimmest. Grid lines and
-        // the ask line stay under 90, and the coloured marks fail on red or blue.
+        // The share of pixel columns that have the price line in them: one pixel at
+        // full brightness, or, when the line lies astride two pixel rows, two pixels
+        // that together are brighter than one fully lit pixel, which is 236, 230, 216.
+        // Grid lines and the ask line are too dim; coloured marks fail on red or blue.
         const { data } = copy.getImageData(left, top, width, height);
         const columns = new Uint8Array(width);
-        for (let i = 0; i < data.length; i += 4) if (data[i] > 110 && data[i + 1] > 110 && data[i + 2] > 105) columns[(i / 4) % width] = 1;
+        const row = width * 4;
+        const one = (i: number) => data[i] > 170 && data[i + 1] > 170 && data[i + 2] > 165;
+        const pair = (i: number, j: number) =>
+          data[i] + data[j] > 236 && data[i + 1] + data[j + 1] > 230 && data[i + 2] + data[j + 2] > 216;
+        for (let i = 0; i < data.length; i += 4) {
+          if (one(i) || (i + row < data.length && pair(i, i + row))) columns[(i / 4) % width] = 1;
+        }
         return columns.reduce((sum, c) => sum + c, 0) / width;
       };
       engine.onFrame((live) => {
         copy.drawImage(canvas, 0, 0);
         log.push({ span: live.span, covered: covered() });
       });
-      // Control: the same picture with a gap one pixel wide must not pass.
+      // Controls: the same picture with one column at half brightness, or missing, must not pass.
       copy.drawImage(canvas, 0, 0);
       const whole = covered();
+      copy.fillStyle = "rgb(0 0 0 / 0.5)";
+      copy.fillRect(left + 40, 0, 1, canvas.height);
+      const dim = covered();
       copy.clearRect(left + 40, 0, 1, canvas.height);
-      Object.assign(window, { control: { whole, gap: covered() } });
+      Object.assign(window, { control: { whole, dim, gap: covered() } });
     });
     const box = (await page.getByTestId("chart").boundingBox())!;
     if (isPhone()) {
@@ -106,8 +116,9 @@ test.describe("zoom", () => {
     const log = await page.evaluate(() => (window as unknown as { log: { span: number; covered: number }[] }).log);
     expect(log.length).toBeGreaterThan(20);
     expect(Math.min(...log.map((f) => f.covered))).toBe(1);
-    const control = await page.evaluate(() => (window as unknown as { control: { whole: number; gap: number } }).control);
+    const control = await page.evaluate(() => (window as unknown as { control: { whole: number; dim: number; gap: number } }).control);
     expect(control.whole).toBe(1);
+    expect(control.dim).toBeLessThan(1);
     expect(control.gap).toBeLessThan(1);
     if (!isPhone()) for (let i = 1; i < log.length; i++) expect(log[i].span).toBeLessThanOrEqual(log[i - 1].span * 1.001);
   });

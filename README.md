@@ -55,12 +55,12 @@ From `npm run bench` on a **cloud machine**: Intel Xeon at 2.30 GHz, 4 cores, **
 
 | Desktop 1440 × 900 | Frame p50, 60 Hz | Frame p95, 60 Hz | Frame p95, no cap | Draw p95, 60 Hz |
 | --- | --- | --- | --- | --- |
-| Zoom, year to tick and back | 16.7 ms | 16.8 ms | 5.8 ms | 2.6 ms |
-| Replay at 20x | 16.7 ms | 16.7 ms | 6.2 ms | 1.1 ms |
-| Replay at 60x | 16.7 ms | 16.7 ms | 8.5 ms | 1.2 ms |
-| Rewind | 16.7 ms | 16.7 ms | 6.8 ms | 1.2 ms |
+| Zoom, year to tick and back | 16.7 ms | 16.7 ms | 6.4 ms | 2.4 ms |
+| Replay at 20x | 16.7 ms | 16.7 ms | 7.1 ms | 1.0 ms |
+| Replay at 60x | 16.7 ms | 16.7 ms | 9.9 ms | 1.2 ms |
+| Rewind | 16.7 ms | 16.7 ms | 6.9 ms | 1.2 ms |
 
-The target is a p95 under 16.7 ms. With a 60 Hz cap a frame can't be shorter than 16.7 ms, so those columns show that frames weren't dropped, and p95 sits at 16.7 to 16.8 ms. With the cap off, the slowest p95 is 8.5 ms, about half the budget.
+The target is a p95 under 16.7 ms. With a 60 Hz cap a frame can't be shorter than 16.7 ms, so those columns show that frames weren't dropped, and p95 sits at 16.7 to 16.8 ms. With the cap off, the slowest p95 is 9.9 ms, about 60% of the budget.
 
 - Initial JavaScript: 88.6 KB gzipped, Worker included (limit 200 KB).
 - On the same machine, from a local server, the first trade is ready about 125 ms after navigation and the whole year after about 290 ms (medians of five loads: 124 and 291).
