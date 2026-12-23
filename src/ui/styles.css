@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@theme {
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  /* The same values as src/render/theme.ts. */
+  --color-ground: #0b1112;
+  --color-raised: #141c1d;
+  --color-rule: #26302f;
+  --color-price: #ece6d8;
+  --color-muted: #96a3a0;
+  --color-ghost: #aef5cd;
+  --color-gain: #62b0ff;
+  --color-loss: #ff8c4a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-ground);
+    color: var(--color-price);
+    font-family: var(--font-sans);
+    /* Every digit takes the same width, so counting numbers hold still. */
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ghost);
+    outline-offset: 2px;
+  }
+}
