@@ -79,4 +79,4 @@ The target is a p95 under 16.7 ms. With a 60 Hz cap a frame can't be shorter tha
 - No frame times from real phones or laptops yet.
 - With the keyboard, every trade in the list is its own Tab stop. The list comes last, so nothing is behind it.
 - On a phone held sideways, the page scrolls to reach the race and the switches.
-- Pushing from the build session was refused every time (HTTP 403: the Claude GitHub App has no access to this repository), so the CI workflow has not run on GitHub yet. The same checks pass locally. Remove this line after the first push and CI run.
+- On a phone, a price label at the left edge can sit on top of the price line.
