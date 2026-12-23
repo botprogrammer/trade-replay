@@ -62,16 +62,24 @@ test.describe("zoom", () => {
       const width = Math.round(canvas.width * 0.45);
       const top = Math.round((engine.painter.top - 20) * scale);
       const height = Math.round(engine.painter.floor * scale) - top;
-      engine.onFrame((live) => {
+      const covered = () => {
         // The share of pixel columns that have the price line in them. Astride two
-        // pixel rows, a 1.25 px line is about 60% bright: 145 of 236. Grid lines and
+        // pixel rows, a 1.25 px line was measured at 133 of 236 at its dimmest. Grid lines and
         // the ask line stay under 90, and the coloured marks fail on red or blue.
-        copy.drawImage(canvas, 0, 0);
         const { data } = copy.getImageData(left, top, width, height);
         const columns = new Uint8Array(width);
         for (let i = 0; i < data.length; i += 4) if (data[i] > 110 && data[i + 1] > 110 && data[i + 2] > 105) columns[(i / 4) % width] = 1;
-        log.push({ span: live.span, covered: columns.reduce((sum, c) => sum + c, 0) / width });
+        return columns.reduce((sum, c) => sum + c, 0) / width;
+      };
+      engine.onFrame((live) => {
+        copy.drawImage(canvas, 0, 0);
+        log.push({ span: live.span, covered: covered() });
       });
+      // Control: the same picture with a gap one pixel wide must not pass.
+      copy.drawImage(canvas, 0, 0);
+      const whole = covered();
+      copy.clearRect(left + 40, 0, 1, canvas.height);
+      Object.assign(window, { control: { whole, gap: covered() } });
     });
     const box = (await page.getByTestId("chart").boundingBox())!;
     if (isPhone()) {
@@ -97,7 +105,10 @@ test.describe("zoom", () => {
     expect(visible).toBeLessThanOrEqual(6);
     const log = await page.evaluate(() => (window as unknown as { log: { span: number; covered: number }[] }).log);
     expect(log.length).toBeGreaterThan(20);
-    expect(Math.min(...log.map((f) => f.covered))).toBeGreaterThan(0.98);
+    expect(Math.min(...log.map((f) => f.covered))).toBe(1);
+    const control = await page.evaluate(() => (window as unknown as { control: { whole: number; gap: number } }).control);
+    expect(control.whole).toBe(1);
+    expect(control.gap).toBeLessThan(1);
     if (!isPhone()) for (let i = 1; i < log.length; i++) expect(log[i].span).toBeLessThanOrEqual(log[i - 1].span * 1.001);
   });
 
