@@ -23,12 +23,12 @@ export function Race({ run }: { run: GhostRun | null }) {
     <section aria-label="Your balance against the ghost’s" className={`px-4 pt-1 lg:px-6 lg:pt-2 lg:pb-4 ${run ? "" : "invisible"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px] text-muted lg:text-[15px]">
         <p className="flex gap-x-3 lg:gap-x-5">
-          <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 bg-price" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            <span className="mr-1.5 inline-block h-0.5 w-4 bg-price align-middle" aria-hidden="true" />
             You <b ref={you} data-testid="balance-you" className="font-semibold text-price" />
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-dashed border-ghost" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            <span className="mr-1.5 inline-block w-4 border-t-2 border-dashed border-ghost align-middle" aria-hidden="true" />
             Ghost <b ref={ghost} data-testid="balance-ghost" className="font-semibold text-ghost" />
           </span>
         </p>
@@ -37,7 +37,7 @@ export function Race({ run }: { run: GhostRun | null }) {
           <span ref={gap} data-testid="gap" />
         </p>
       </div>
-      <canvas ref={canvas} data-testid="race" aria-hidden="true" className="mt-1 block h-[84px] w-full short:h-[60px] lg:h-[132px]" />
+      <canvas ref={canvas} data-testid="race" aria-hidden="true" className="mt-1 block h-[84px] w-full short:h-[60px] lg:h-[clamp(84px,15vh,150px)]" />
     </section>
   );
 }

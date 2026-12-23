@@ -69,8 +69,8 @@ function Screen({ engine, trades }: { engine: Engine; trades: Trade[] | null }) 
   const list = trades && analysis && run ? <TradeList trades={trades} analysis={analysis} run={run} onSelect={select} /> : null;
 
   return (
-    <div className="mx-auto flex h-full min-w-0 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_336px]">
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="flex h-full min-w-0 flex-col overflow-y-auto lg:grid lg:overflow-hidden lg:grid-cols-[minmax(0,1fr)_336px]">
+      <main className="flex min-h-[620px] min-w-0 flex-1 flex-col lg:min-h-0">
         <div className="flex items-baseline justify-between gap-2 px-4 pt-2.5 lg:px-6 lg:pt-4">
           <p className="text-[12px] whitespace-nowrap text-muted min-[380px]:text-[13px]" data-testid="simulated">
             Simulated data

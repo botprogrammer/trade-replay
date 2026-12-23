@@ -57,7 +57,7 @@ export function DepthRail() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
-      className="group absolute top-[126px] short:top-[108px] right-0 bottom-[64px] w-[68px] cursor-ns-resize touch-none"
+      className="group @container-size absolute top-[126px] short:top-[104px] right-0 bottom-[64px] w-[68px] cursor-ns-resize touch-none"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         drag(e);
@@ -67,7 +67,7 @@ export function DepthRail() {
     >
       <div className="absolute inset-y-0 right-4 w-px bg-muted/40" />
       {MARKS.map(([name, at]) => (
-        <div key={name} className="absolute right-3 flex -translate-y-1/2 items-center gap-1.5" style={{ top: `${at * 100}%` }}>
+        <div key={name} className={`absolute right-3 -translate-y-1/2 items-center gap-1.5 ${at > 0 && at < 1 ? "rail-between" : "flex"}`} style={{ top: `${at * 100}%` }}>
           <span className="text-[12px] leading-none text-muted [text-shadow:0_0_4px_var(--color-ground),0_0_4px_var(--color-ground)]">{name}</span>
           <span className="h-px w-[9px] bg-muted/70" />
         </div>

@@ -55,6 +55,16 @@
 @custom-variant short (@media (max-height: 700px) and (width < 64rem));
 
 @layer components {
+  /* On a short chart only the two ends of the zoom rail keep their names. */
+  .rail-between {
+    display: none;
+  }
+  @container (min-height: 120px) {
+    .rail-between {
+      display: flex;
+    }
+  }
+
   .scrub {
     appearance: none;
     background: transparent;

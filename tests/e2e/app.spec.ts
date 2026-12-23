@@ -53,16 +53,24 @@ test.describe("zoom", () => {
     // Watch every frame on the way in: the span only shrinks and the line is always there.
     await page.evaluate(() => {
       const engine = window.tradeReplay!;
-      const log: { span: number; ink: number }[] = [];
+      const log: { span: number; covered: number }[] = [];
       Object.assign(window, { log });
       const canvas = document.querySelector<HTMLCanvasElement>("[data-testid=chart]")!;
-      const small = new OffscreenCanvas(90, 60).getContext("2d", { willReadFrequently: true })!;
+      const copy = new OffscreenCanvas(canvas.width, canvas.height).getContext("2d", { willReadFrequently: true })!;
+      const scale = canvas.width / engine.painter.width;
+      const left = Math.round(canvas.width * 0.25);
+      const width = Math.round(canvas.width * 0.45);
+      const top = Math.round((engine.painter.top - 20) * scale);
+      const height = Math.round(engine.painter.floor * scale) - top;
       engine.onFrame((live) => {
-        small.drawImage(canvas, canvas.width * 0.3, canvas.height * 0.3, canvas.width * 0.4, canvas.height * 0.6, 0, 0, 90, 60);
-        const { data } = small.getImageData(0, 0, 90, 60);
-        let ink = 0;
-        for (let i = 0; i < data.length; i += 4) if (data[i] > 50) ink++;
-        log.push({ span: live.span, ink });
+        // The share of pixel columns that have the price line in them. Astride two
+        // pixel rows, a 1.25 px line is about 60% bright: 145 of 236. Grid lines and
+        // the ask line stay under 90, and the coloured marks fail on red or blue.
+        copy.drawImage(canvas, 0, 0);
+        const { data } = copy.getImageData(left, top, width, height);
+        const columns = new Uint8Array(width);
+        for (let i = 0; i < data.length; i += 4) if (data[i] > 110 && data[i + 1] > 110 && data[i + 2] > 105) columns[(i / 4) % width] = 1;
+        log.push({ span: live.span, covered: columns.reduce((sum, c) => sum + c, 0) / width });
       });
     });
     const box = (await page.getByTestId("chart").boundingBox())!;
@@ -87,9 +95,9 @@ test.describe("zoom", () => {
     const visible = count(await page.getByTestId("visible").textContent());
     expect(visible).toBeGreaterThanOrEqual(1);
     expect(visible).toBeLessThanOrEqual(6);
-    const log = await page.evaluate(() => (window as unknown as { log: { span: number; ink: number }[] }).log);
+    const log = await page.evaluate(() => (window as unknown as { log: { span: number; covered: number }[] }).log);
     expect(log.length).toBeGreaterThan(20);
-    expect(log.filter((f) => f.ink === 0).length).toBe(0);
+    expect(Math.min(...log.map((f) => f.covered))).toBeGreaterThan(0.98);
     if (!isPhone()) for (let i = 1; i < log.length; i++) expect(log[i].span).toBeLessThanOrEqual(log[i - 1].span * 1.001);
   });
 
@@ -400,4 +408,13 @@ test("the single-file build runs on its own, Worker included", async ({ page }) 
   expect(page.workers().length).toBeLessThanOrEqual(1);
   await expect(page.getByTestId("headline")).toContainText("You’d have $");
   expect((await snapshot(page)).playing).toBe(true);
+});
+
+test("still works where the page may not start a Worker", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "Worker", { value: function () { throw new Error("blocked"); } });
+  });
+  await open(page);
+  expect((await snapshot(page)).opened).toBeGreaterThan(100);
+  await expect(page.getByTestId("headline")).toContainText("You’d have $");
 });

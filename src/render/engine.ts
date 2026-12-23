@@ -171,7 +171,7 @@ export class Engine {
       if (box.width === 0 || box.height === 0) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       size.width = box.width;
-      this.painter.top = window.innerWidth < 1024 ? 118 : 128;
+      this.painter.top = window.innerWidth >= 1024 ? 128 : window.innerHeight <= 700 ? 96 : 118;
       size.height = box.height;
       canvas.width = Math.round(box.width * dpr);
       canvas.height = Math.round(box.height * dpr);

@@ -17,7 +17,7 @@ export function Headline({ run, switches }: { run: GhostRun | null; switches: Sw
 
   return (
     <div className={run ? "" : "invisible"}>
-      <h1 className="text-[clamp(30px,8.6vw,38px)] leading-[1.05] font-semibold tracking-[-0.015em] lg:text-[clamp(44px,4.2vw,64px)]">
+      <h1 className="text-[clamp(28px,8.3vw,44px)] leading-[1.05] font-semibold tracking-[-0.015em] lg:text-[clamp(44px,4.2vw,64px)]">
         <span className="sr-only" role="status" data-testid="headline">
           {run ? headlineText(run) : ""}
         </span>
@@ -31,7 +31,7 @@ export function Headline({ run, switches }: { run: GhostRun | null; switches: Sw
           )}
         </span>
       </h1>
-      <p className="mt-1.5 text-[14px] leading-snug text-muted lg:text-[16px]" data-testid="changed">
+      <p className="mt-1 text-[13px] leading-snug text-muted min-[380px]:text-[14px] lg:mt-1.5 lg:text-[16px]" data-testid="changed">
         {run ? changedText(run, switches) : "\u00a0"}
         {run?.smallSample ? <span className="text-price"> {SMALL_SAMPLE_TEXT}.</span> : null}
       </p>

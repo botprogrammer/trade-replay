@@ -334,7 +334,8 @@ export class ChartPainter {
   private playhead(ctx: Ctx, scene: Scene, X: (t: number) => number, Y: (c: number) => number): void {
     const x = X(scene.now);
     if (x < -20 || x > this.width + 20) return;
-    const top = 0;
+    // Keep clear of the text above, except when sweeping past it.
+    const top = scene.rush === 0 ? this.top - 12 : 0;
     const bottom = this.height - AXIS;
     const rush = scene.rush;
     if (rush !== 0) {
